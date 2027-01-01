@@ -2,7 +2,7 @@ name: ZUNO Android ARM64 APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, zuno/native-ui-rebrand]
   workflow_dispatch:
 
 permissions:
