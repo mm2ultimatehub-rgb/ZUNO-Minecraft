@@ -1,0 +1,20 @@
+name: Upstream source integrity
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ZUNO with pinned upstream source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Verify source pin and required notices
+        run: bash scripts/verify-upstream.sh

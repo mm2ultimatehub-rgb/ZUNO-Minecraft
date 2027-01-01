@@ -1,39 +1,60 @@
 # ZUNO Minecraft
 
-ZUNO Minecraft is an Android-first, community-built Minecraft: Java Edition client project based on the open-source Starling project.
+ZUNO Minecraft is an Android-first Minecraft: Java Edition client project based on the native Starling/Sunrise runtime.
 
-## Project direction
+## Native engine source
 
-The goal is to combine Starling's native Android game runtime with an original ZUNO identity and launcher experience:
+The upstream engine is connected as a Git submodule:
 
-- Native Android gameplay and rendering, not a web game.
-- ZUNO launcher UI, profiles, settings and onboarding.
-- Touch controls that can be edited and tuned for phones.
-- World, resource-pack, shader and supported mod management.
-- Device-aware graphics and performance settings.
-- Clear diagnostics and reliable update/build workflows.
+- Path: `upstream/starling`
+- Repository: https://github.com/starling-client/starling
+- Branch: `starling`
+- Pinned commit: `f1a187f08476fd77fd866b426e273d811cc119e7`
+- Upstream release line at this snapshot: `0.9.4`
 
-## Upstream
+Clone with the complete engine source:
 
-- Starling: https://github.com/starling-client/starling
-- Upstream branch: `starling`
+```sh
+git clone --recurse-submodules https://github.com/mm2ultimatehub-rgb/ZUNO-Minecraft.git
+```
 
-ZUNO Minecraft is unofficial and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. Players must provide their own legally obtained Minecraft: Java Edition account/files where required.
+For an existing clone:
+
+```sh
+git submodule update --init --recursive
+```
+
+See [the integration plan](docs/STARLING_INTEGRATION_PLAN.md), [upstream audit](docs/UPSTREAM_AUDIT.md), and [Starling's own license and notices](upstream/starling/LICENSE).
+
+## ZUNO direction
+
+- Native Android gameplay and Vulkan/Rust rendering from the upstream runtime.
+- ZUNO-branded launcher and setup flow.
+- Phone-first touch controls and editable layouts.
+- Worlds, profiles, resource packs, shader packs and supported Sunrise mods.
+- Real device-aware performance settings and diagnostics.
+- ZUNO-owned identity, account configuration, update channel and any optional services.
+
+The existing React design prototype is only a UI reference; it is not the game engine or a ready APK.
 
 ## Licensing and distribution
 
-This project must follow the exact Starling license and additional terms for every upstream-derived component. In particular, any distributed fork must remain publicly available, free of charge, without ads, paid features, sign-up gates or sale/trading of user data; each release must have its complete source available from release day. The app must identify itself as based on Starling and link to the upstream repository. ZUNO must use its own name, logo, signing, sign-in, update and telemetry services.
+Starling's current source includes the PolyForm Shield License 1.0.0 with Starling Additional Terms 1.0, alongside older MIT-licensed portions and third-party components with their own licenses. Keep the submodule at its pinned revision and preserve every license and notice.
 
-See the upstream [LICENSE](https://github.com/starling-client/starling/blob/starling/LICENSE), [LICENSING FAQ](https://github.com/starling-client/starling/blob/starling/LICENSING.md), and [README](https://github.com/starling-client/starling/blob/starling/README.md). Preserve all upstream notices and third-party licenses when integrating source.
+The additional terms require, among other things, a public complete source for every released build from release day; free access and updates without ads, paid features, payment/sign-up gates or user-data sale; attribution to Starling; and ZUNO's own identity. The fork must not reuse Starling's sign-in, update, telemetry, or signing services unless its published policy permits it.
 
-## Current status
+Minecraft is a trademark of Mojang Synergies AB. ZUNO Minecraft is unofficial and is not affiliated with or approved by Mojang or Microsoft. Players must provide their own legally obtained Minecraft: Java Edition files/account where required.
 
-This repository is being bootstrapped. The initial UI prototype is separate from the native Starling runtime; gameplay, downloads and performance must not be described as implemented until integrated and tested on a device.
+## Current engineering status
 
-## Planned milestones
+- [x] ZUNO repository bootstrapped.
+- [x] Starling source pinned as a Git submodule.
+- [x] Upstream license and build requirements audited.
+- [x] Source integrity check added to GitHub Actions.
+- [ ] ZUNO package name, icons and in-app identity.
+- [ ] Replace or disable upstream-owned sign-in, update, news and mod-build services.
+- [ ] Port the ZUNO UI into the native app.
+- [ ] Build and test ARM64 on a real Android device.
+- [ ] Publish a signed APK only after the source, license and device checks pass.
 
-1. Verify upstream revision, license and build requirements.
-2. Bring in the permitted Starling source with complete notices and provenance.
-3. Establish reproducible Android ARM64 builds and CI.
-4. Integrate the ZUNO launcher and visual system without replacing the game runtime.
-5. Validate first-run setup, account flow, worlds, touch input and performance on real devices.
+No APK or gameplay validation is claimed yet.
