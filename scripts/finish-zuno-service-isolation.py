@@ -128,4 +128,168 @@ for variant in ("res", "res-preview"):
         if raster.exists():
             raster.unlink()
 
-print("Applied empty-updater handling, Starling service guards, ZUNO UI labels, legacy folder migration and launcher icon.")
+
+
+def replace_count(path: str, old: str, new: str, expected: int, label: str) -> None:
+    target = ROOT / path
+    if not target.is_file():
+        raise RuntimeError(f"Missing {path}")
+    data = target.read_text(encoding="utf-8")
+    count = data.count(old)
+    if count == expected:
+        data = data.replace(old, new)
+    elif count == 0 and data.count(new) >= expected:
+        pass
+    else:
+        raise RuntimeError(f"{label}: expected {expected} occurrence(s), found {count}")
+    target.write_text(data, encoding="utf-8")
+
+
+# Product identity must reach the native launcher, not just Android's package label.
+replace_once(
+    "crates/sunrise-client/src/ha_launcher/launcher.rs",
+    '"Starling closed in the graphics driver last time. Using OpenGL ES; you can change Rendering mode in Settings."',
+    '"ZUNO Minecraft closed in the graphics driver last time. Using OpenGL ES; you can change Rendering mode in Settings."',
+    "graphics recovery status",
+)
+replace_once(
+    "crates/sunrise-client/src/ha_launcher/launcher.rs",
+    "Window::default_attributes().with_title(\"Starling\")",
+    "Window::default_attributes().with_title(\"ZUNO Minecraft\")",
+    "native window title",
+)
+
+pages = "crates/sunrise-client/src/ha_launcher/launcher_pages.rs"
+for old, new, count, label in [
+    ('ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "Starling");',
+     'ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "ZUNO Minecraft");', 1, "launcher brand"),
+    ('"Starting Starling…"', '"Starting ZUNO Minecraft…"', 1, "launcher starting status"),
+    ('"Set up Starling"', '"Set up ZUNO Minecraft"', 2, "setup labels"),
+    ('"Exit Starling?"', '"Exit ZUNO Minecraft?"', 1, "exit confirmation"),
+    ('"Open system Files > Starling."', '"Open system Files > ZUNO Minecraft."', 1, "game folder help"),
+    ('"Open system Files > Starling > Worlds. Copy complete world folders while the game is closed."',
+     '"Open system Files > ZUNO Minecraft > Worlds. Copy complete world folders while the game is closed."', 1, "world folder help"),
+    ('"Open the system Files app and choose Starling."',
+     '"Open the system Files app and choose ZUNO Minecraft."', 1, "folder help"),
+    ('"Reports are saved in Starling\'s diagnostics."',
+     '"Reports are saved in ZUNO Minecraft diagnostics."', 1, "diagnostics folder label"),
+    ('"Starling now opens directly in profile {}. Press Launcher in the H menu or the pause menu to come back."',
+     '"ZUNO Minecraft now opens directly in profile {}. Press Launcher in the H menu or the pause menu to come back."', 1, "direct launch status"),
+    ('"Starling opens in the launcher."', '"ZUNO Minecraft opens in the launcher."', 1, "launcher status"),
+]:
+    replace_count(pages, old, new, count, label)
+
+# The old footer's Discord button and handler point to a Starling-owned community.
+discord_button = (
+    '                button(\n'
+    '                    &mut ui,\n'
+    '                    &mut self.targets,\n'
+    '                    [w - 218.0, h - 38.0, 92.0, 28.0],\n'
+    '                    "Discord",\n'
+    '                    Action::Discord,\n'
+    '                    false,\n'
+    '                );\n'
+)
+replace_once(pages, discord_button, "", "remove upstream Discord button")
+replace_once(pages, "    Discord,\n", "", "remove Discord action")
+discord_handler = (
+    '            Some(Action::Discord) => {\n'
+    '                self.catalog.status = if crate::ha_launcher::platform::open_discord() {\n'
+    '                    "Starling\'s Discord opened."\n'
+    '                } else {\n'
+    '                    "No app available to open Starling\'s Discord."\n'
+    '                }\n'
+    '                .into();\n'
+    '            }\n'
+)
+replace_once(pages, discord_handler, "", "remove Discord action handler")
+
+platform = "crates/sunrise-client/src/ha_launcher/platform.rs"
+replace_once(
+    platform,
+    '    open_url("https://github.com/starling-client/starling")',
+    '    open_url("https://github.com/mm2ultimatehub-rgb/ZUNO-Minecraft")',
+    "ZUNO repository link",
+)
+discord_functions = (
+    '/// Starling\'s Discord server, through its invite (the Discord app takes it when installed).\n'
+    'pub fn open_discord() -> bool {\n'
+    '    open_url("https://discord.gg/ztB2D7357R")\n'
+    '}\n'
+)
+replace_once(platform, discord_functions, "", "remove Starling Discord endpoint")
+
+# The game-side fallback and launcher use ZUNO wording.
+replace_once(
+    "crates/sunrise-client/src/android.rs",
+    '"Starting Starling again…"',
+    '"Starting ZUNO Minecraft again…"',
+    "native restart fallback",
+)
+
+# Do not allow command-line environment overrides to re-enable Sunrise telemetry on Android.
+android = "crates/sunrise-client/src/android.rs"
+old_telemetry = (
+    '        for (name, value) in [\n'
+    '            ("SUNRISE_TELEMETRY_URL", "off"),\n'
+    '            ("SUNRISE_NO_DISCORD", "1"),\n'
+    '        ] {\n'
+    '            if std::env::var_os(name).is_none() {\n'
+    '                std::env::set_var(name, value);\n'
+    '            }\n'
+    '        }'
+)
+new_telemetry = (
+    '        // ZUNO keeps upstream telemetry and Discord integrations disabled on Android.\n'
+    '        std::env::set_var("SUNRISE_TELEMETRY_URL", "off");\n'
+    '        std::env::set_var("SUNRISE_NO_DISCORD", "1");'
+)
+replace_once(android, old_telemetry, new_telemetry, "force telemetry and Discord off")
+
+# Starling notices may be cached from an older install. An empty ZUNO feed means no old notices,
+# no hidden background network thread and no old News items are shown.
+notices = "crates/sunrise-client/src/ha_launcher/notices.rs"
+for signature, guard, label in [
+    ("pub fn fetch(private: PathBuf) {",
+     "pub fn fetch(private: PathBuf) {\n    if SOURCES.is_empty() {\n        return;\n    }", "notices fetch guard"),
+    ("pub fn unread(private: &Path, language: &str, version: &str) -> Vec<Notice> {",
+     "pub fn unread(private: &Path, language: &str, version: &str) -> Vec<Notice> {\n    if SOURCES.is_empty() {\n        return Vec::new();\n    }", "notices unread guard"),
+    ("pub fn all(private: &Path, language: &str) -> Vec<Notice> {",
+     "pub fn all(private: &Path, language: &str) -> Vec<Notice> {\n    if SOURCES.is_empty() {\n        return Vec::new();\n    }", "notices history guard"),
+]:
+    replace_once(notices, signature, guard, label)
+
+# Localize the product's visible wording in every bundled language file without changing
+# internal translation keys (starling.*). Keep the original project explicitly credited.
+import json
+for language_file in sorted((ROOT / "crates/starling-platform/assets/lang").glob("*.json")):
+    try:
+        translations = json.loads(language_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"Could not parse translation {language_file}: {error}") from error
+    for key, value in list(translations.items()):
+        if not isinstance(value, str):
+            continue
+        if key == "starling.credits.founders":
+            translations[key] = "ZUNO Minecraft, based on Starling (formerly Horizon Android), by JuanLuci and Vasysik"
+            continue
+        translations[key] = value.replace("Starling", "ZUNO Minecraft")
+    # These descriptions must be truthful in every locale: no ZUNO telemetry uploads exist.
+    translations["starling.perf.share"] = (
+        "Performance results stay on this device; the diagnostic ZIP has them too."
+    )
+    translations["starling.perf.guided.intro"] = (
+        "This test build checks what runs fastest on your phone: keep playing normally for a few "
+        "minutes while it switches how the world is drawn every 30 seconds. The results (GPU, "
+        "settings and FPS) stay on this device. You can stop it in Options → Diagnostics."
+    )
+    translations["starling.mods.native.not_built_tip"] = (
+        "Installed, not in this game yet: Native compilation needs a trusted HTTPS build server; "
+        "ZUNO does not provide one yet."
+    )
+    language_file.write_text(
+        json.dumps(translations, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+print("Applied ZUNO native UI branding, local-only telemetry, upstream community/service isolation, legacy folder migration and launcher icon.")

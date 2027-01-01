@@ -104,6 +104,52 @@ require("packaging/android/java/com/mm2ultimatehub/zunominecraft/LauncherActivit
         '"Starting ZUNO Minecraft again…"',
         "ZUNO restart label")
 
+require("crates/sunrise-client/src/ha_launcher/launcher.rs",
+        'Window::default_attributes().with_title("ZUNO Minecraft")',
+        "ZUNO native window title")
+require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
+        'ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "ZUNO Minecraft");',
+        "ZUNO launcher header")
+require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
+        '"Exit ZUNO Minecraft?"',
+        "ZUNO exit confirmation")
+require("crates/sunrise-client/src/ha_launcher/platform.rs",
+        'open_url("https://github.com/mm2ultimatehub-rgb/ZUNO-Minecraft")',
+        "ZUNO repository link")
+platform = ROOT / "crates/sunrise-client/src/ha_launcher/platform.rs"
+if platform.is_file() and ("discord.gg/ztB2D7357R" in platform.read_text(encoding="utf-8")
+                           or "starling-client/starling" in platform.read_text(encoding="utf-8")):
+    errors.append("A Starling-owned community or repository URL remains.")
+require("crates/sunrise-client/src/android.rs",
+        'std::env::set_var("SUNRISE_TELEMETRY_URL", "off");',
+        "unconditional Android telemetry disable")
+require("crates/sunrise-client/src/ha_launcher/notices.rs",
+        "if SOURCES.is_empty() {\n        return Vec::new();",
+        "disable stale cached Starling notices")
+lang_dir = ROOT / "crates/starling-platform/assets/lang"
+try:
+    import json
+    for language_file in sorted(lang_dir.glob("*.json")):
+        translations = json.loads(language_file.read_text(encoding="utf-8"))
+        for key, value in translations.items():
+            if not isinstance(value, str):
+                continue
+            if "Starling" in value and key != "starling.credits.founders":
+                errors.append(f"Unrebranded user-facing translation: {language_file.name}:{key}")
+        if translations.get("starling.credits.founders") != "ZUNO Minecraft, based on Starling (formerly Horizon Android), by JuanLuci and Vasysik":
+            errors.append(f"Missing Starling attribution: {language_file.name}")
+except (OSError, ValueError) as error:
+    errors.append(f"Could not verify bundled translations: {error}")
+en = lang_dir / "en_us.json"
+if en.is_file():
+    values = json.loads(en.read_text(encoding="utf-8"))
+    if "stay on this device" not in values.get("starling.perf.share", "").lower():
+        errors.append("Performance sharing copy does not explain local-only storage.")
+    if "stay on this device" not in values.get("starling.perf.guided.intro", "").lower():
+        errors.append("Guided performance test copy does not explain local-only storage.")
+    if "trusted https build server" not in values.get("starling.mods.native.not_built_tip", "").lower():
+        errors.append("Native mod compilation copy does not explain the missing ZUNO service.")
+
 if errors:
     print("ZUNO source verification FAILED:")
     for item in errors:
