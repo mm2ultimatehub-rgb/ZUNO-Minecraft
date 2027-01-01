@@ -52,8 +52,8 @@ replace_once(
 )
 replace_once(
     java_activity,
-    '"The game another server sends back runs inside Starling with full "',
-    '"The game another server sends back runs inside ZUNO Minecraft with full "',
+    'runs inside Starling with full',
+    'runs inside ZUNO Minecraft with full',
     "external build-server warning",
 )
 replace_once(
