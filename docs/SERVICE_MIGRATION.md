@@ -11,8 +11,11 @@ This is the ZUNO-specific patch plan for the pinned Starling source. The engine 
 | Java package / JNI namespace | `io.github.juanluci.starling` | `com.mm2ultimatehub.zunominecraft` |
 | Initial version | `0.9.4` (code 19) | `0.1.0` (code 1) |
 | APK filename prefix | `starling` | `zuno-minecraft` |
+| Launcher icon | Starling foreground mark | Custom ZUNO block-mark, dark teal background |
 
 The patch changes the Android manifest component names, all 13 Java bridge package declarations, Rust JNI export names and the generated Android resource namespace together. Changing only the manifest package would leave the Java/JNI bridge broken.
+
+The shared storage folder becomes `ZUNO Minecraft`. When the new folder does not exist and the old `Starling` folder is present, the Android app renames the old folder before starting the game. If Android refuses the rename, it continues using the legacy folder rather than hiding the player's worlds.
 
 ## Upstream-owned services isolated
 
@@ -40,14 +43,14 @@ python3 scripts/finish-zuno-service-isolation.py --source upstream/starling
 python3 scripts/verify-zuno-source.py --source upstream/starling
 ```
 
-The patcher checks expected upstream text and file counts. If upstream changes in a way that invalidates a patch, it fails instead of applying broad substitutions. The workflow currently verifies source preparation; it does not claim to compile an APK.
+The patcher checks expected upstream text and file counts. If upstream changes in a way that invalidates a patch, it fails instead of applying broad substitutions. The source-preparation workflow verifies these transformations. The ARM64 workflow attempts a real Android package build using the pinned upstream toolchain; its artifact is debug-signed for testing, not a production release.
 
 ## Release gates
 
 1. Microsoft public-client registration and successful Minecraft-service authorization.
-2. Final ZUNO icon, launcher wording, and in-app attribution / third-party notices.
+2. Runtime check that no old Starling icon, app update, notice, OAuth or mod-build server remains in the user-facing ZUNO path.
 3. Review of retained Sunrise registry/SDK endpoints and third-party code notices.
-4. Full Rust test suite and Android ARM64 release build.
+4. Full Rust tests and Android ARM64 release build.
 5. Install, update, login, world creation, touch input, audio, graphics and save persistence tests on a physical Android device.
 6. Publish the complete corresponding source and notices with each free release, as required by the upstream additional terms.
 

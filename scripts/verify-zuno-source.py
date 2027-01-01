@@ -83,6 +83,27 @@ if not server_file.is_file() or server_file.read_text(encoding="utf-8").strip():
 if (ROOT / "packaging/android/java/io/github/juanluci/starling").exists():
     errors.append("Old Java package directory still exists.")
 
+for variant in ("res", "res-preview"):
+    icon = ROOT / "packaging/android" / variant / "drawable/zuno_launcher_foreground.xml"
+    if not icon.is_file() or "#A3F0F0" not in icon.read_text(encoding="utf-8"):
+        errors.append(f"Missing ZUNO launcher icon in {variant}.")
+    adaptive = ROOT / "packaging/android" / variant / "mipmap-anydpi-v26/ic_launcher.xml"
+    if not adaptive.is_file() or "@drawable/zuno_launcher_foreground" not in adaptive.read_text(encoding="utf-8"):
+        errors.append(f"Adaptive icon does not use ZUNO artwork in {variant}.")
+    background = ROOT / "packaging/android" / variant / "values/ic_launcher_background.xml"
+    if not background.is_file() or "#0B1214" not in background.read_text(encoding="utf-8"):
+        errors.append(f"ZUNO icon background missing in {variant}.")
+
+require("packaging/android/java/com/mm2ultimatehub/zunominecraft/StarlingActivity.java",
+        '"ZUNO Minecraft"',
+        "ZUNO shared-folder name")
+require("packaging/android/java/com/mm2ultimatehub/zunominecraft/StarlingActivity.java",
+        'new File(Environment.getExternalStorageDirectory(), "Starling")',
+        "legacy Starling world-folder migration")
+require("packaging/android/java/com/mm2ultimatehub/zunominecraft/LauncherActivity.java",
+        '"Starting ZUNO Minecraft again…"',
+        "ZUNO restart label")
+
 if errors:
     print("ZUNO source verification FAILED:")
     for item in errors:
