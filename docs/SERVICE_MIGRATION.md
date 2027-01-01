@@ -1,46 +1,54 @@
 # ZUNO service and identity migration
 
-This file records the concrete upstream integrations found at the pinned Starling revision. It is a release gate, not a claim that the integrations have already been replaced.
+This is the ZUNO-specific patch plan for the pinned Starling source. The engine remains an unmodified Git submodule; the patch set is applied in CI to a disposable checkout before build.
 
-## Android identity
+## Android identity applied by the patcher
 
-| Item | Upstream value | ZUNO action |
+| Item | Upstream | ZUNO |
 |---|---|---|
-| Application ID | `io.github.juanluci.starling` | Replace with a ZUNO-owned reverse-domain ID before packaging |
-| App label | `Starling` | Replace with `ZUNO Minecraft` |
-| Java package | `io.github.juanluci.starling` | Rename Java package and generated R namespace consistently |
-| Version | `0.9.4`, code `19` | Start a ZUNO-owned version sequence |
-| Launcher / game folders | Starling-specific folder names | Use a ZUNO-owned data directory; preserve import/migration for existing user data |
-| Icons / visuals | Starling assets and StarlingVisuals | Replace app identity assets; do not redistribute assets without confirming their license |
+| Application ID | `io.github.juanluci.starling` | `com.mm2ultimatehub.zunominecraft` |
+| App label | `Starling` | `ZUNO Minecraft` |
+| Java package / JNI namespace | `io.github.juanluci.starling` | `com.mm2ultimatehub.zunominecraft` |
+| Initial version | `0.9.4` (code 19) | `0.1.0` (code 1) |
+| APK filename prefix | `starling` | `zuno-minecraft` |
 
-The package ID and Java package are separate values: changing only the manifest package is insufficient because the manifest names Java components explicitly.
+The patch changes the Android manifest component names, all 13 Java bridge package declarations, Rust JNI export names and the generated Android resource namespace together. Changing only the manifest package would leave the Java/JNI bridge broken.
 
-## Upstream services discovered
+## Upstream-owned services isolated
 
-| Integration | Pinned source location | Current destination / behaviour | ZUNO release requirement |
-|---|---|---|---|
-| App updates | `crates/sunrise-client/src/starling_releases.rs` | Queries `starling-client/starling` and `JuanLuci/starling` GitHub releases; filters Starling APK names | Disable until a ZUNO-owned update feed and verified release assets exist |
-| Native mod build server | `crates/sunrise-client/src/starling_releases.rs`, `packaging/android/build-server.txt` | `starling-compile.starling-client.workers.dev` | Disable or replace with a separately reviewed ZUNO-owned service; never send source to it by default |
-| Launcher notices | `crates/sunrise-client/src/ha_launcher/notices.rs` | `starling.vasys.ru/notices.json` and Starling GitHub Pages | Disable until ZUNO has its own notice feed |
-| Microsoft account flow | `crates/sunrise-client/src/ha_launcher/account.rs`, `crates/sunrise-client/src/accounts.rs`, `crates/starling-account` | Uses Starling's approved Microsoft OAuth application configuration | Do not reuse Starling's app identity. Configure a ZUNO-owned, properly registered OAuth client; never ship a private secret in the APK |
-| Telemetry / play ping | `crates/sunrise-addresses/src/lib.rs`, `crates/sunrise-telemetry` | Sunrise telemetry endpoint; source describes opt-in telemetry and a play ping | Disable by default until ZUNO publishes its own privacy policy and endpoint; no user data sale or trading |
-| Mod registry / SDK | `crates/sunrise-addresses/src/lib.rs` | Sunrise mod registry and SDK release endpoints | Review protocol, licensing and compatibility; do not imply these are ZUNO services |
-| Minecraft game files | `crates/starling-account/src/files.rs` and account flow | Official Minecraft/Mojang metadata and asset sources | Keep official game-file acquisition; do not bundle proprietary game files in the APK or repository |
+| Integration | Upstream source | ZUNO behaviour |
+|---|---|---|
+| App updates | `crates/sunrise-client/src/starling_releases.rs` | Starling release repositories are removed from the build's update source list. No ZUNO updater is enabled yet. |
+| Native mod builds | `crates/sunrise-client-gameplay/src/game/starling/native_builds.rs` and `packaging/android/build-server.txt` | Starling's Worker URL and published-server feed are removed. Compilation fails closed unless a trusted HTTPS server is explicitly configured. |
+| Launcher notices | `crates/sunrise-client/src/ha_launcher/notices.rs` | Starling notice sources are removed; the ZUNO build does not poll them. |
+| Microsoft account | `crates/starling-account/src/lib.rs` | Starling's Microsoft OAuth client ID is removed. Builds accept a ZUNO-owned public client ID through the compile-time `ZUNO_MSA_CLIENT_ID` variable. |
+| Telemetry | `crates/sunrise-addresses/src/lib.rs` and `crates/sunrise-client/src/android.rs` | Upstream Android startup explicitly turns off the Sunrise live-play telemetry URL. A runtime network audit is still required before release. |
+| Mod registry / SDK | `crates/sunrise-addresses/src/lib.rs` | Official Sunrise ecosystem endpoints remain for compatibility; they are not represented as ZUNO-operated services and need a license/protocol review. |
+| Minecraft files | `crates/starling-account/src/files.rs` | Official Minecraft metadata and asset sources remain; proprietary game files are not bundled in this repository or APK. |
 
-## Safe order of work
+## Microsoft login is not ready for public release
 
-1. Keep the upstream engine pinned and preserve all upstream notices.
-2. Create a ZUNO patch series with narrowly scoped changes to identity, package namespace and data-folder naming.
-3. Remove Starling release polling and update prompts from the ZUNO build until a ZUNO feed exists.
-4. Disable Starling notices and mod-build server integration until ZUNO-owned replacements are deployed and audited.
-5. Replace OAuth application configuration only with a legitimate ZUNO registration. Keep client secrets server-side where applicable.
-6. Make telemetry opt-in, transparent and ZUNO-controlled, or compile it out.
-7. Re-run upstream tests, Android build, install/upgrade tests and real-device gameplay checks.
-8. Publish full corresponding source and notices with every release as required by Starling's additional terms.
+The old Starling client ID is not copied into ZUNO. The Android application needs a ZUNO-owned Microsoft public-client registration. Supply its public client ID as the build environment variable `ZUNO_MSA_CLIENT_ID`; it is an identifier, not a private client secret. The Minecraft services may separately refuse an app whose registration is not approved for the required game APIs. Until that is registered and verified, Microsoft sign-in is intentionally unavailable in the build rather than silently using Starling's identity.
 
-## Do not do
+## How CI prepares the engine
 
-- Do not point the ZUNO updater at Starling releases or rename Starling APKs as ZUNO APKs.
-- Do not silently reuse Starling's Microsoft OAuth application registration.
-- Do not upload user-created mod source or account data to the Starling mod-build service.
-- Do not claim an APK, gameplay, login, update or performance feature works until it has been built and tested.
+```sh
+git clone --recurse-submodules https://github.com/mm2ultimatehub-rgb/ZUNO-Minecraft.git
+bash scripts/verify-upstream.sh
+python3 scripts/apply-zuno-identity.py --source upstream/starling
+python3 scripts/finish-zuno-service-isolation.py --source upstream/starling
+python3 scripts/verify-zuno-source.py --source upstream/starling
+```
+
+The patcher checks expected upstream text and file counts. If upstream changes in a way that invalidates a patch, it fails instead of applying broad substitutions. The workflow currently verifies source preparation; it does not claim to compile an APK.
+
+## Release gates
+
+1. Microsoft public-client registration and successful Minecraft-service authorization.
+2. Final ZUNO icon, launcher wording, and in-app attribution / third-party notices.
+3. Review of retained Sunrise registry/SDK endpoints and third-party code notices.
+4. Full Rust test suite and Android ARM64 release build.
+5. Install, update, login, world creation, touch input, audio, graphics and save persistence tests on a physical Android device.
+6. Publish the complete corresponding source and notices with each free release, as required by the upstream additional terms.
+
+Do not distribute an APK until these checks pass.

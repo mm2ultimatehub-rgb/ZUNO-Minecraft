@@ -24,18 +24,31 @@ For an existing clone:
 git submodule update --init --recursive
 ```
 
-See [the integration plan](docs/STARLING_INTEGRATION_PLAN.md), [upstream audit](docs/UPSTREAM_AUDIT.md), and [Starling's own license and notices](upstream/starling/LICENSE).
+See [the integration plan](docs/STARLING_INTEGRATION_PLAN.md), [upstream audit](docs/UPSTREAM_AUDIT.md), and [service/identity migration](docs/SERVICE_MIGRATION.md).
 
 ## ZUNO direction
 
 - Native Android gameplay and Vulkan/Rust rendering from the upstream runtime.
-- ZUNO-branded launcher and setup flow.
+- ZUNO-owned Android package, launcher identity and setup flow.
 - Phone-first touch controls and editable layouts.
 - Worlds, profiles, resource packs, shader packs and supported Sunrise mods.
 - Real device-aware performance settings and diagnostics.
-- ZUNO-owned identity, account configuration, update channel and any optional services.
+- ZUNO-owned sign-in and release channels; Starling-owned update, notice and mod-build services are disabled in the ZUNO source-preparation patch.
 
 The existing React design prototype is only a UI reference; it is not the game engine or a ready APK.
+
+## Prepare the engine source
+
+```sh
+bash scripts/verify-upstream.sh
+python3 scripts/apply-zuno-identity.py --source upstream/starling
+python3 scripts/finish-zuno-service-isolation.py --source upstream/starling
+python3 scripts/verify-zuno-source.py --source upstream/starling
+```
+
+The patcher modifies only the disposable checked-out submodule workspace. It does not rewrite the pinned upstream commit. GitHub Actions checks these transformations automatically.
+
+Microsoft sign-in requires a ZUNO-owned public-client registration. The public client ID is passed at compile time through `ZUNO_MSA_CLIENT_ID`; do not reuse Starling's OAuth application. See [the migration document](docs/SERVICE_MIGRATION.md).
 
 ## Licensing and distribution
 
@@ -50,11 +63,13 @@ Minecraft is a trademark of Mojang Synergies AB. ZUNO Minecraft is unofficial an
 - [x] ZUNO repository bootstrapped.
 - [x] Starling source pinned as a Git submodule.
 - [x] Upstream license and build requirements audited.
-- [x] Source integrity check added to GitHub Actions.
-- [ ] ZUNO package name, icons and in-app identity.
-- [ ] Replace or disable upstream-owned sign-in, update, news and mod-build services.
-- [ ] Port the ZUNO UI into the native app.
-- [ ] Build and test ARM64 on a real Android device.
-- [ ] Publish a signed APK only after the source, license and device checks pass.
+- [x] CI source-integrity check added.
+- [x] ZUNO Android identity and Java/JNI namespace patch defined.
+- [x] Starling updater, notice feed and default mod-build endpoint disabled in the preparation patch.
+- [ ] Microsoft OAuth registration and Minecraft service approval.
+- [ ] ZUNO launcher artwork and complete in-app wording.
+- [ ] Full Rust tests and Android ARM64 release build.
+- [ ] Physical-device gameplay and save tests.
+- [ ] Signed release APK and public corresponding source publication.
 
 No APK or gameplay validation is claimed yet.
