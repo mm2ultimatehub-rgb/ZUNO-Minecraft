@@ -305,6 +305,60 @@ for signature, guard, label in [
 ]:
     replace_once(notices, signature, guard, label)
 
+# The native launcher defaults to ZUNO's single dark, flat teal palette.
+const theme = "crates/sunrise-client/src/android_control_theme.rs"
+for (old, new, label) in [
+    ('self.custom_bg_hex = "#13111C".into();', 'self.custom_bg_hex = "#0B1214".into();', "theme background fallback"),
+    ('self.custom_surface_hex = "#1D192B".into();', 'self.custom_surface_hex = "#1B2C2E".into();', "theme surface fallback"),
+    ('self.custom_accent_hex = "#9A7BFF".into();', 'self.custom_accent_hex = "#A3F0F0".into();', "theme accent fallback"),
+    ('self.gradient_start_hex = "#1A1333".into();', 'self.gradient_start_hex = "#0B1214".into();', "theme gradient start fallback"),
+    ('self.gradient_mid_hex = "#131A2E".into();', 'self.gradient_mid_hex = "#0B1214".into();', "theme gradient middle fallback"),
+    ('self.gradient_end_hex = "#0D0B14".into();', 'self.gradient_end_hex = "#0B1214".into();', "theme gradient end fallback"),
+    ('preset: ThemePreset::ObsidianViolet,', 'preset: ThemePreset::Custom,', "default theme preset"),
+    ('custom_bg_hex: "#13111C".into(),', 'custom_bg_hex: "#0B1214".into(),', "default theme background"),
+    ('custom_surface_hex: "#1D192B".into(),', 'custom_surface_hex: "#1B2C2E".into(),', "default theme surface"),
+    ('custom_accent_hex: "#9A7BFF".into(),', 'custom_accent_hex: "#A3F0F0".into(),', "default theme accent"),
+    ('gradient_start_hex: "#1A1333".into(),', 'gradient_start_hex: "#0B1214".into(),', "default theme gradient start"),
+    ('gradient_mid_hex: "#131A2E".into(),', 'gradient_mid_hex: "#0B1214".into(),', "default theme gradient middle"),
+    ('gradient_end_hex: "#0D0B14".into(),', 'gradient_end_hex: "#0B1214".into(),', "default theme gradient end"),
+    ('blend_rgb(bg_rgb, 0x07060C, 0.35)', 'blend_rgb(bg_rgb, 0x071013, 0.35)', "dark sidebar tone"),
+    ('blend_rgb(surf_rgb, 0xFFFFFF, 0.11)', '0x1B2C2E', "dark border color"),
+    ('blend_rgb(surf_rgb, 0xFFFFFF, 0.28)', '0x294447', "dark strong border color"),
+    ('0x140E26', '0x0B1214', "on-accent text color"),
+    ('let text_primary_rgb = if is_light { 0x1A1626 } else { 0xF5F2FC };',
+     'let text_primary_rgb = if is_light { 0x1A1626 } else { 0xE6F2F2 };', "primary text color"),
+    ('let text_muted_rgb = if is_light { 0x5E5675 } else { 0xA39BBF };',
+     'let text_muted_rgb = if is_light { 0x5E5675 } else { 0x84A0A0 };', "muted text color"),
+    ('sidebar_bg: color::hex(sidebar_rgb, 246),', 'sidebar_bg: color::hex(sidebar_rgb, 255),', "opaque sidebar"),
+    ('header_bg: color::hex(header_rgb, 246),', 'header_bg: color::hex(header_rgb, 255),', "opaque header"),
+    ('surface: color::hex(surf_rgb, 245),', 'surface: color::hex(surf_rgb, 255),', "opaque surface"),
+    ('surface_dim: color::hex(surf_dim_rgb, 248),', 'surface_dim: color::hex(surf_dim_rgb, 255),', "opaque dim surface"),
+    ('surface_bright: color::hex(surf_bright_rgb, 250),', 'surface_bright: color::hex(surf_bright_rgb, 255),', "opaque bright surface"),
+    ('surface_selected: color::hex(surf_sel_rgb, 252),', 'surface_selected: color::hex(surf_sel_rgb, 255),', "opaque selected surface"),
+]:
+    replace_once(theme, old, new, label)
+
+replace_once(
+    theme,
+    'pub const THEME_ACCENT_SWATCHES: [(u32, &str, &str); 8] = [\n'
+    '    (0x9A7BFF, "#9A7BFF", "Violet"),\n'
+    '    (0x38BDF8, "#38BDF8", "Cyan"),\n'
+    '    (0x34D399, "#34D399", "Emerald"),\n'
+    '    (0xF87171, "#F87171", "Crimson"),\n'
+    '    (0xFBBF24, "#FBBF24", "Amber"),\n'
+    '    (0xF472B6, "#F472B6", "Sakura"),\n'
+    '    (0x60A5FA, "#60A5FA", "Cobalt"),\n'
+    '    (0xA78BFA, "#A78BFA", "Iris"),\n'
+    '];',
+    'pub const THEME_ACCENT_SWATCHES: [(u32, &str, &str); 4] = [\n'
+    '    (0xA3F0F0, "#A3F0F0", "ZUNO Aqua"),\n'
+    '    (0xFFB454, "#FFB454", "Amber"),\n'
+    '    (0xFF9DB8, "#FF9DB8", "Rose"),\n'
+    '    (0x9CCAFF, "#9CCAFF", "Sky"),\n'
+    '];',
+    "ZUNO accent swatches",
+)
+
 # Localize the product's visible wording in every bundled language file without changing
 # internal translation keys (starling.*). Keep the original project explicitly credited.
 import json

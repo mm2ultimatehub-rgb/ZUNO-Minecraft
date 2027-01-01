@@ -107,6 +107,26 @@ require("packaging/android/java/com/mm2ultimatehub/zunominecraft/LauncherActivit
 require("crates/sunrise-client/src/ha_launcher/launcher.rs",
         'Window::default_attributes().with_title("ZUNO Minecraft")',
         "ZUNO native window title")
+theme_file = ROOT / "crates/sunrise-client/src/android_control_theme.rs"
+if theme_file.is_file():
+    theme_data = theme_file.read_text(encoding="utf-8")
+    for expected, label in [
+        ('preset: ThemePreset::Custom,', "ZUNO custom default theme"),
+        ('custom_bg_hex: "#0B1214".into(),', "ZUNO dark background"),
+        ('custom_surface_hex: "#1B2C2E".into(),', "ZUNO teal surface"),
+        ('custom_accent_hex: "#A3F0F0".into(),', "ZUNO aqua accent"),
+        ('else { 0xE6F2F2 };', "ZUNO primary text"),
+        ('else { 0x84A0A0 };', "ZUNO muted text"),
+        ('(0xFFB454, "#FFB454", "Amber")', "ZUNO amber accent"),
+        ('(0xFF9DB8, "#FF9DB8", "Rose")', "ZUNO rose accent"),
+        ('(0x9CCAFF, "#9CCAFF", "Sky")', "ZUNO sky accent"),
+    ]:
+        if expected not in theme_data:
+            errors.append(f"Missing {label} in native theme.")
+    if 'background_mode: BackgroundMode::Solid,' not in theme_data:
+        errors.append("ZUNO default background must remain solid.")
+else:
+    errors.append("Missing native theme configuration.")
 require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
         'ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "ZUNO Minecraft");',
         "ZUNO launcher header")
