@@ -256,8 +256,8 @@ replace_once(
 )
 replace_count(
     java_base + "NativeMods.java",
-    '"Starling started without it."',
-    '"ZUNO Minecraft started without it."',
+    "Starling started without it.",
+    "ZUNO Minecraft started without it.",
     2,
     "native mod fallback messages",
 )
