@@ -306,7 +306,7 @@ for signature, guard, label in [
     replace_once(notices, signature, guard, label)
 
 # The native launcher defaults to ZUNO's single dark, flat teal palette.
-const theme = "crates/sunrise-client/src/android_control_theme.rs"
+theme = "crates/sunrise-client/src/android_control_theme.rs"
 for (old, new, label) in [
     ('self.custom_bg_hex = "#13111C".into();', 'self.custom_bg_hex = "#0B1214".into();', "theme background fallback"),
     ('self.custom_surface_hex = "#1D192B".into();', 'self.custom_surface_hex = "#1B2C2E".into();', "theme surface fallback"),
