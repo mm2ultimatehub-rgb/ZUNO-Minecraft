@@ -246,6 +246,52 @@ new_telemetry = (
 )
 replace_once(android, old_telemetry, new_telemetry, "force telemetry and Discord off")
 
+# Remaining Android user-facing surfaces: recovery, work notification and mod fallback.
+const javaBase = "packaging/android/java/com/mm2ultimatehub/zunominecraft/"
+replace_once(
+    javaBase + "LauncherActivity.java",
+    'text("STARLING",',
+    'text("ZUNO",',
+    "Android restart banner brand",
+)
+replace_count(
+    javaBase + "NativeMods.java",
+    '"Starling started without it."',
+    '"ZUNO Minecraft started without it."',
+    2,
+    "native mod fallback messages",
+)
+replace_once(
+    javaBase + "WorkService.java",
+    '"Starling is working"',
+    '"ZUNO Minecraft is working"',
+    "background service notification",
+)
+replace_once(
+    javaBase + "WorkService.java",
+    '"Starling at work"',
+    '"ZUNO Minecraft is working"',
+    "background notification channel",
+)
+replace_once(
+    javaBase + "WorkService.java",
+    '.setContentTitle("Starling")',
+    '.setContentTitle("ZUNO Minecraft")',
+    "background notification title",
+)
+replace_once(
+    "packaging/android/res/values/diagnostics.xml",
+    "Starling did not finish starting last time.",
+    "ZUNO Minecraft did not finish starting last time.",
+    "diagnostics recovery message",
+)
+replace_once(
+    "packaging/android/res/values/diagnostics.xml",
+    "Starling starts with %1$s next time.",
+    "ZUNO Minecraft starts with %1$s next time.",
+    "diagnostics graphics message",
+)
+
 # Starling notices may be cached from an older install. An empty ZUNO feed means no old notices,
 # no hidden background network thread and no old News items are shown.
 notices = "crates/sunrise-client/src/ha_launcher/notices.rs"
@@ -296,4 +342,4 @@ for language_file in sorted((ROOT / "crates/starling-platform/assets/lang").glob
         encoding="utf-8",
     )
 
-print("Applied ZUNO native UI branding, local-only telemetry, upstream community/service isolation, legacy folder migration and launcher icon.")
+print("Applied ZUNO Android/Rust UI branding, local-only telemetry, upstream community/service isolation, legacy folder migration and launcher icon.")

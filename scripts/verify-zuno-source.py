@@ -123,6 +123,21 @@ if platform.is_file() and ("discord.gg/ztB2D7357R" in platform.read_text(encodin
 require("crates/sunrise-client/src/android.rs",
         'std::env::set_var("SUNRISE_TELEMETRY_URL", "off");',
         "unconditional Android telemetry disable")
+require("packaging/android/java/com/mm2ultimatehub/zunominecraft/LauncherActivity.java",
+        'text("ZUNO",',
+        "ZUNO Android restart banner")
+require("packaging/android/java/com/mm2ultimatehub/zunominecraft/NativeMods.java",
+        '"ZUNO Minecraft started without it."',
+        "ZUNO native-mod fallback message")
+require("packaging/android/java/com/mm2ultimatehub/zunominecraft/WorkService.java",
+        '.setContentTitle("ZUNO Minecraft")',
+        "ZUNO background notification")
+require("packaging/android/res/values/diagnostics.xml",
+        "ZUNO Minecraft did not finish starting last time.",
+        "ZUNO diagnostics recovery message")
+require("packaging/android/res/values/diagnostics.xml",
+        "ZUNO Minecraft starts with %1$s next time.",
+        "ZUNO diagnostics graphics message")
 require("crates/sunrise-client/src/ha_launcher/notices.rs",
         "if SOURCES.is_empty() {\n        return Vec::new();",
         "disable stale cached Starling notices")
