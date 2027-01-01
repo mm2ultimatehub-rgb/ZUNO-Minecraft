@@ -247,34 +247,34 @@ new_telemetry = (
 replace_once(android, old_telemetry, new_telemetry, "force telemetry and Discord off")
 
 # Remaining Android user-facing surfaces: recovery, work notification and mod fallback.
-const javaBase = "packaging/android/java/com/mm2ultimatehub/zunominecraft/"
+java_base = "packaging/android/java/com/mm2ultimatehub/zunominecraft/"
 replace_once(
-    javaBase + "LauncherActivity.java",
+    java_base + "LauncherActivity.java",
     'text("STARLING",',
     'text("ZUNO",',
     "Android restart banner brand",
 )
 replace_count(
-    javaBase + "NativeMods.java",
+    java_base + "NativeMods.java",
     '"Starling started without it."',
     '"ZUNO Minecraft started without it."',
     2,
     "native mod fallback messages",
 )
 replace_once(
-    javaBase + "WorkService.java",
+    java_base + "WorkService.java",
     '"Starling is working"',
     '"ZUNO Minecraft is working"',
     "background service notification",
 )
 replace_once(
-    javaBase + "WorkService.java",
+    java_base + "WorkService.java",
     '"Starling at work"',
     '"ZUNO Minecraft is working"',
     "background notification channel",
 )
 replace_once(
-    javaBase + "WorkService.java",
+    java_base + "WorkService.java",
     '.setContentTitle("Starling")',
     '.setContentTitle("ZUNO Minecraft")',
     "background notification title",
