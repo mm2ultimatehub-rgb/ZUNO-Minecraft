@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "repository": "https://github.com/starling-client/starling",
+    "commit": "f1a187f08476fd77fd866b426e273d811cc119e7"
+  },
+  "identity": {
+    "application_id": {
+      "upstream": "io.github.juanluci.starling",
+      "zuno": null,
+      "status": "blocked"
+    },
+    "label": {
+      "upstream": "Starling",
+      "zuno": "ZUNO Minecraft",
+      "status": "blocked"
+    },
+    "java_package": {
+      "upstream": "io.github.juanluci.starling",
+      "zuno": null,
+      "status": "blocked"
+    },
+    "version": {
+      "upstream_name": "0.9.4",
+      "upstream_code": 19,
+      "zuno_name": null,
+      "zuno_code": null,
+      "status": "blocked"
+    }
+  },
+  "services": [
+    {
+      "id": "updater",
+      "source": "crates/sunrise-client/src/starling_releases.rs",
+      "upstream": [
+        "https://api.github.com/repos/starling-client/starling/releases/latest",
+        "https://api.github.com/repos/JuanLuci/starling/releases/latest"
+      ],
+      "zuno_endpoint": null,
+      "status": "disabled_until_zuno_feed"
+    },
+    {
+      "id": "mod_build",
+      "source": "packaging/android/build-server.txt",
+      "upstream": "https://starling-compile.starling-client.workers.dev",
+      "zuno_endpoint": null,
+      "status": "disabled_until_reviewed"
+    },
+    {
+      "id": "notices",
+      "source": "crates/sunrise-client/src/ha_launcher/notices.rs",
+      "upstream": [
+        "https://starling.vasys.ru/notices.json",
+        "https://raw.githubusercontent.com/starling-client/starling-client.github.io/main/notices.json"
+      ],
+      "zuno_endpoint": null,
+      "status": "disabled_until_zuno_feed"
+    },
+    {
+      "id": "microsoft_oauth",
+      "source": "crates/sunrise-client/src/ha_launcher/account.rs",
+      "upstream": "Starling registered Microsoft OAuth application",
+      "zuno_endpoint": null,
+      "status": "requires_zuno_registration"
+    },
+    {
+      "id": "telemetry",
+      "source": "crates/sunrise-addresses/src/lib.rs",
+      "upstream": "https://telemetry.playsunrise.net",
+      "zuno_endpoint": null,
+      "status": "disabled_until_privacy_review"
+    },
+    {
+      "id": "mod_registry",
+      "source": "crates/sunrise-addresses/src/lib.rs",
+      "upstream": [
+        "https://sunrise-org.github.io/sunrise-mods/v2/index.signed",
+        "https://github.com/sunrise-org/sunrise/releases/download"
+      ],
+      "zuno_endpoint": null,
+      "status": "review_required"
+    },
+    {
+      "id": "minecraft_files",
+      "source": "crates/starling-account/src/files.rs",
+      "upstream": "Official Minecraft metadata and assets",
+      "zuno_endpoint": "official_sources_only",
+      "status": "preserve"
+    }
+  ],
+  "release_gate": "Do not build a distributable ZUNO APK until identity and service migration is implemented and tested."
+}
