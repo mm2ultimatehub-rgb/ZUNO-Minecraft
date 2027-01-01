@@ -42,7 +42,7 @@ def apply(root: Path) -> None:
         ('LABEL = "Starling"', 'LABEL = "ZUNO Minecraft"', 1),
         ('VERSION_NAME = "0.9.4"', 'VERSION_NAME = "0.1.0"', 1),
         ('VERSION_CODE = 19', 'VERSION_CODE = 1', 1),
-        ('"io.github.juanluci.starling/R.java"', '"com/mm2ultimatehub/zunominecraft/R.java"', 1),
+        ('"io/github/juanluci/starling/R.java"', '"com/mm2ultimatehub/zunominecraft/R.java"', 1),
         ('"--custom-package", "io.github.juanluci.starling"', f'"--custom-package", "{NEW_PACKAGE}"', 1),
         ('f"starling{kind}-{VERSION_NAME}-{args.abi}.apk"', 'f"zuno-minecraft{kind}-{VERSION_NAME}-{args.abi}.apk"', 1),
     ])
