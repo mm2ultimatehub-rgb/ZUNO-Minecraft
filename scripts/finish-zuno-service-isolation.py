@@ -274,6 +274,10 @@ for language_file in sorted((ROOT / "crates/starling-platform/assets/lang").glob
             translations[key] = "ZUNO Minecraft, based on Starling (formerly Horizon Android), by JuanLuci and Vasysik"
             continue
         translations[key] = value.replace("Starling", "ZUNO Minecraft")
+    # Keep the upstream authors credited even in language files that omit this key.
+    translations["starling.credits.founders"] = (
+        "ZUNO Minecraft, based on Starling (formerly Horizon Android), by JuanLuci and Vasysik"
+    )
     # These descriptions must be truthful in every locale: no ZUNO telemetry uploads exist.
     translations["starling.perf.share"] = (
         "Performance results stay on this device; the diagnostic ZIP has them too."
