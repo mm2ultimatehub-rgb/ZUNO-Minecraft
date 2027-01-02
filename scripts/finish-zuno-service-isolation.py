@@ -546,7 +546,7 @@ fn draw_pixel_world_preview(ui: &mut Ui, x: f32, y: f32, w: f32, h: f32) {
 
     ui.rounded(x, y, w, h, 8.0, my3_card_bg());
     ui.border(x, y, w, h, 8.0, my3_card_border());
-    ui.text(Face::Medium, 10.5, x + 12.0, y + 7.0, my3_accent(), "ZUNO VOXEL WORLD");
+    ui.text(Face::Pixel, 10.5, x + 12.0, y + 7.0, my3_accent(), "ZUNO VOXEL WORLD");
 
     let cell = ((h - 32.0) / 4.0).clamp(6.0, 10.0).floor();
     let tile = cell * 4.0;
