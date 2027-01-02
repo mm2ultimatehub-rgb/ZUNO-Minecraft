@@ -2,7 +2,7 @@
 
 This is the ZUNO-specific patch plan for the pinned Starling source. The engine remains an unmodified Git submodule; the patch set is applied in CI to a disposable checkout before build.
 
-## Android identity applied by the patcher
+## Android and launcher identity
 
 | Item | Upstream | ZUNO |
 |---|---|---|
@@ -12,8 +12,12 @@ This is the ZUNO-specific patch plan for the pinned Starling source. The engine 
 | Initial version | `0.9.4` (code 19) | `0.1.0` (code 1) |
 | APK filename prefix | `starling` | `zuno-minecraft` |
 | Launcher icon | Starling foreground mark | Custom ZUNO block-mark, dark teal background |
+| Native window/menu labels | Starling | ZUNO Minecraft |
+| Bundled translation values | Starling product wording | ZUNO wording; original Starling credit retained |
 
-The patch changes the Android manifest component names, all 13 Java bridge package declarations, Rust JNI export names and the generated Android resource namespace together. Changing only the manifest package would leave the Java/JNI bridge broken.
+The patch changes the Android manifest component names, all 13 Java bridge package declarations, Rust JNI export names and the generated Android resource namespace together. The Rust launcher title and user-facing setup, exit, file-help and diagnostics labels are also rebranded. Internal translation keys and implementation identifiers remain unchanged.
+
+The old Starling Discord button and URL are removed. The repository link opens the ZUNO Minecraft GitHub repository. Starling's old cached notices are hidden when the ZUNO notice source list is empty.
 
 The shared storage folder becomes `ZUNO Minecraft`. When the new folder does not exist and the old `Starling` folder is present, the Android app renames the old folder before starting the game. If Android refuses the rename, it continues using the legacy folder rather than hiding the player's worlds.
 
@@ -23,9 +27,10 @@ The shared storage folder becomes `ZUNO Minecraft`. When the new folder does not
 |---|---|---|
 | App updates | `crates/sunrise-client/src/starling_releases.rs` | Starling release repositories are removed from the build's update source list. No ZUNO updater is enabled yet. |
 | Native mod builds | `crates/sunrise-client-gameplay/src/game/starling/native_builds.rs` and `packaging/android/build-server.txt` | Starling's Worker URL and published-server feed are removed. Compilation fails closed unless a trusted HTTPS server is explicitly configured. |
-| Launcher notices | `crates/sunrise-client/src/ha_launcher/notices.rs` | Starling notice sources are removed; the ZUNO build does not poll them. |
+| Launcher notices | `crates/sunrise-client/src/ha_launcher/notices.rs` | Starling notice sources are removed; ZUNO does not fetch or display cached Starling notices. |
 | Microsoft account | `crates/starling-account/src/lib.rs` | Starling's Microsoft OAuth client ID is removed. Builds accept a ZUNO-owned public client ID through the compile-time `ZUNO_MSA_CLIENT_ID` variable. |
-| Telemetry | `crates/sunrise-addresses/src/lib.rs` and `crates/sunrise-client/src/android.rs` | Upstream Android startup explicitly turns off the Sunrise live-play telemetry URL. A runtime network audit is still required before release. |
+| Telemetry | `crates/sunrise-client/src/android.rs` and `crates/sunrise-client/src/telemetry.rs` | Android unconditionally sets `SUNRISE_TELEMETRY_URL=off` and disables Sunrise Discord integration. Performance reports remain local; the ZUNO build does not upload them. |
+| Community links | `crates/sunrise-client/src/ha_launcher/platform.rs` and `launcher_pages.rs` | Starling Discord button and invite are removed; repository link points to ZUNO. |
 | Mod registry / SDK | `crates/sunrise-addresses/src/lib.rs` | Official Sunrise ecosystem endpoints remain for compatibility; they are not represented as ZUNO-operated services and need a license/protocol review. |
 | Minecraft files | `crates/starling-account/src/files.rs` | Official Minecraft metadata and asset sources remain; proprietary game files are not bundled in this repository or APK. |
 
