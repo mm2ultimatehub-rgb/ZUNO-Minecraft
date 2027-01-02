@@ -396,4 +396,224 @@ for language_file in sorted((ROOT / "crates/starling-platform/assets/lang").glob
         encoding="utf-8",
     )
 
+
+# ZUNO's restrained voxel identity: pixel display type, crisp icons and a block preview.
+replace_once(
+    "crates/sunrise-theme/src/lib.rs",
+    '    pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");\\n}',
+    '    pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");\\n'
+    '    pub const PIXELIFY_MEDIUM: &[u8] = include_bytes!("../fonts/PixelifySans-Medium.ttf");\\n'
+    '    pub const PIXELIFY_SEMIBOLD: &[u8] = include_bytes!("../fonts/PixelifySans-SemiBold.ttf");\\n}',
+    "Pixelify display font exports",
+)
+
+pixel_theme = "crates/sunrise-client/src/android_control_theme.rs"
+replace_once(
+    pixel_theme,
+    '                f(sunrise_theme::fonts::GEIST_MEDIUM),\\n'
+    '                f(sunrise_theme::fonts::GEIST_SEMIBOLD),',
+    '                f(sunrise_theme::fonts::PIXELIFY_MEDIUM),\\n'
+    '                f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD),',
+    "pixel display font loading",
+)
+
+replace_once(
+    pixel_theme,
+    '''        let nf = n as f32;
+        let mut alpha = vec![0.0; (n * n) as usize];
+        for y in 0..n {
+            for x in 0..n {
+                let mut hits = 0;
+                for sy in 0..4 {
+                    for sx in 0..4 {
+                        let u = (x as f32 + (sx as f32 + 0.5) / 4.0) / nf;
+                        let v = (y as f32 + (sy as f32 + 0.5) / 4.0) / nf;
+                        if icon_hit(icon, u, v) {
+                            hits += 1;
+                        }
+                    }
+                }
+                alpha[(y * n + x) as usize] = hits as f32 / 16.0;
+            }
+        }''',
+    '''        // Quantize silhouettes to a 24x24 logical grid for crisp pixel-art edges.
+        // Upscaling uses nearest-cell sampling: no blur or fractional coverage.
+        let grid = n.min(24);
+        let grid_f = grid as f32;
+        let mut alpha = vec![0.0; (n * n) as usize];
+        for y in 0..n {
+            for x in 0..n {
+                let gx = ((x * grid) / n).min(grid - 1) as f32;
+                let gy = ((y * grid) / n).min(grid - 1) as f32;
+                let u = (gx + 0.5) / grid_f;
+                let v = (gy + 0.5) / grid_f;
+                alpha[(y * n + x) as usize] = if icon_hit(icon, u, v) { 1.0 } else { 0.0 };
+            }
+        }''',
+    "crisp pixel icon rasterizer",
+)
+
+replace_once(
+    pixel_theme,
+    '''    /// Draw the stylized two-tone Sunrise `H` mark at `(x, y)` in `size x size` dp.
+    pub fn sunrise_logo(&mut self, x: f32, y: f32, size: f32) {
+        let theme = active_theme();
+        let primary = theme.accent;
+        let shadow = color::with_alpha(theme.surface_selected, 0.92);
+        self.icon(Icon::SunriseLogo, x, y + 0.5, size, shadow);
+        self.icon(Icon::SunriseLogo, x, y, size, primary);
+    }''',
+    '''    /// Draw ZUNO's block-stepped pixel Z at `(x, y)` in `size x size` dp.
+    pub fn sunrise_logo(&mut self, x: f32, y: f32, size: f32) {
+        const Z: [&str; 7] = [
+            "1111111",
+            "0000011",
+            "0000110",
+            "0001100",
+            "0011000",
+            "0110000",
+            "1111111",
+        ];
+        let cell = (size / 7.0).floor().max(1.0);
+        let inset = (size - cell * 7.0) * 0.5;
+        let accent = active_theme().accent;
+        for (row, line) in Z.iter().enumerate() {
+            for (col, bit) in line.bytes().enumerate() {
+                if bit == b'1' {
+                    self.rounded(
+                        x + inset + col as f32 * cell,
+                        y + inset + row as f32 * cell,
+                        cell,
+                        cell,
+                        0.0,
+                        accent,
+                    );
+                }
+            }
+        }
+    }''',
+    "ZUNO pixel logo",
+)
+
+pages = "crates/sunrise-client/src/ha_launcher/launcher_pages.rs"
+pixel_helpers = '''fn draw_pixel_block(ui: &mut Ui, x: f32, y: f32, cell: f32, pixels: [[u32; 4]; 4]) {
+    for (row, colors) in pixels.iter().enumerate() {
+        for (col, rgb) in colors.iter().enumerate() {
+            if *rgb != 0 {
+                ui.rounded(
+                    x + col as f32 * cell,
+                    y + row as f32 * cell,
+                    cell,
+                    cell,
+                    0.0,
+                    color::hex(*rgb, 255),
+                );
+            }
+        }
+    }
+}
+
+fn draw_pixel_world_preview(ui: &mut Ui, x: f32, y: f32, w: f32, h: f32) {
+    const GRASS: [[u32; 4]; 4] = [
+        [0x9AD978, 0x80C66A, 0xA4E183, 0x70B95E],
+        [0x8CBE62, 0x936044, 0x87563D, 0xA06A49],
+        [0x79503A, 0x86563D, 0x6E4834, 0x8B5A3F],
+        [0x6E4935, 0x76503A, 0x624332, 0x79543B],
+    ];
+    const STONE: [[u32; 4]; 4] = [
+        [0xA8B9B7, 0x7F9290, 0xB8C7C3, 0x829794],
+        [0x687A78, 0x748582, 0x5E706D, 0x7E8D89],
+        [0x596B69, 0x687A77, 0x536562, 0x71827F],
+        [0x485956, 0x5B6C68, 0x465653, 0x61716D],
+    ];
+    const CRYSTAL: [[u32; 4]; 4] = [
+        [0xD5FFFF, 0xA3F0F0, 0xE8FFFF, 0x6DCCCD],
+        [0x83DCDD, 0xE0FFFF, 0x8FE2E3, 0x4DAEB1],
+        [0x55BFC2, 0x9AE8E9, 0x3E9DA2, 0x6BCED0],
+        [0x3B9197, 0x55BFC2, 0x347E85, 0x4DAEB1],
+    ];
+
+    ui.rounded(x, y, w, h, 8.0, my3_card_bg());
+    ui.border(x, y, w, h, 8.0, my3_card_border());
+    ui.text(Face::Medium, 10.5, x + 12.0, y + 7.0, my3_accent(), "ZUNO VOXEL WORLD");
+
+    let cell = ((h - 32.0) / 4.0).clamp(6.0, 10.0).floor();
+    let tile = cell * 4.0;
+    let gap = 8.0;
+    let total = tile * 3.0 + gap * 2.0;
+    let start_x = x + ((w - total) * 0.5).max(8.0);
+    let tile_y = y + 28.0;
+    draw_pixel_block(ui, start_x, tile_y, cell, GRASS);
+    draw_pixel_block(ui, start_x + tile + gap, tile_y, cell, STONE);
+    draw_pixel_block(ui, start_x + (tile + gap) * 2.0, tile_y, cell, CRYSTAL);
+}
+
+'''
+replace_once(
+    pages,
+    "impl Launcher {",
+    pixel_helpers + "impl Launcher {",
+    "voxel preview drawing helpers",
+)
+replace_once(
+    pages,
+    '''                ui.text(
+                    Face::Regular,
+                    14.0,
+                    content_x + 22.0,
+                    card_y + 52.0,
+                    my3_muted(),
+                    &format!(
+                        "Minecraft 26.3 • Profile {} • {}",
+                        self.catalog.config.profile + 1,
+                        self.catalog.config.renderer.label()
+                    ),
+                );
+
+                let btn_y''',
+    '''                ui.text(
+                    Face::Regular,
+                    14.0,
+                    content_x + 22.0,
+                    card_y + 52.0,
+                    my3_muted(),
+                    &format!(
+                        "Minecraft 26.3 • Profile {} • {}",
+                        self.catalog.config.profile + 1,
+                        self.catalog.config.renderer.label()
+                    ),
+                );
+                draw_pixel_world_preview(
+                    &mut ui,
+                    content_x + 14.0,
+                    card_y + 90.0,
+                    (content_w - 28.0).max(132.0),
+                    82.0,
+                );
+
+                let btn_y''',
+    "voxel art on the Play screen",
+)
+
+replace_once(
+    pages,
+    '''    let [x, y, w, h] = rect;
+    ui.rounded(
+        x,
+        y,
+        w,
+        h,
+        radius,''',
+    '''    let [x, y, w, h] = rect;
+    let radius = radius.min(8.0);
+    ui.rounded(
+        x,
+        y,
+        w,
+        h,
+        radius,''',
+    "crisp block-style launcher buttons",
+)
+
+
 print("Applied ZUNO Android/Rust UI branding, local-only telemetry, upstream community/service isolation, legacy folder migration and launcher icon.")

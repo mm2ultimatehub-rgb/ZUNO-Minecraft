@@ -185,6 +185,34 @@ if en.is_file():
     if "trusted https build server" not in values.get("starling.mods.native.not_built_tip", "").lower():
         errors.append("Native mod compilation copy does not explain the missing ZUNO service.")
 
+
+require("crates/sunrise-theme/src/lib.rs",
+        'pub const PIXELIFY_MEDIUM: &[u8]',
+        "bundled Pixelify display font")
+require("crates/sunrise-theme/src/lib.rs",
+        'pub const PIXELIFY_SEMIBOLD: &[u8]',
+        "bundled Pixelify semibold font")
+require("crates/sunrise-client/src/android_control_theme.rs",
+        "Quantize silhouettes to a 24x24 logical grid",
+        "crisp pixel-art icon rasterizer")
+require("crates/sunrise-client/src/android_control_theme.rs",
+        'f(sunrise_theme::fonts::PIXELIFY_MEDIUM)',
+        "Pixelify navigation/button font")
+require("crates/sunrise-client/src/android_control_theme.rs",
+        'f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD)',
+        "Pixelify heading font")
+require("crates/sunrise-client/src/android_control_theme.rs",
+        "Draw ZUNO's block-stepped pixel Z",
+        "pixel ZUNO logo")
+require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
+        "fn draw_pixel_world_preview",
+        "Minecraft-style pixel block preview")
+require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
+        "draw_pixel_world_preview(",
+        "pixel world preview used by home screen")
+if "radius = radius.min(8.0);" not in (ROOT / "crates/sunrise-client/src/ha_launcher/launcher_pages.rs").read_text(encoding="utf-8"):
+    errors.append("Launcher button corners were not made blockier.")
+
 if errors:
     print("ZUNO source verification FAILED:")
     for item in errors:

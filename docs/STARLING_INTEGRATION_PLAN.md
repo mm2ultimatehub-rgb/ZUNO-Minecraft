@@ -19,7 +19,7 @@ Starling/Sunrise remains the native Android game runtime. ZUNO branding and inte
 - Microsoft sign-in needs a ZUNO-owned public-client ID and separate Minecraft-service authorization. No Starling OAuth ID is reused.
 
 ### Native launcher refinement — in progress
-- Apply the ZUNO dark aqua palette consistently across navigation, cards, dialogs, settings and touch controls.
+- Apply the ZUNO dark aqua palette consistently across navigation, cards, dialogs, settings and touch controls.\n- Use bundled Pixelify Sans for display labels, quantized pixel-art icons and a native voxel block preview on the Play screen.
 - Review each real screen at phone resolution; fix clipping, contrast, touch targets, keyboard and Android back behaviour.
 - Keep reduced-motion support and avoid mock performance values.
 - Do not claim a finished redesign based only on a theme default or text replacement.

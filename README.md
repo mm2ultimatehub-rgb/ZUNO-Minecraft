@@ -9,7 +9,7 @@ ZUNO Minecraft is an Android-first Minecraft: Java Edition client project based 
 
 ## ZUNO direction
 - Native Android gameplay and Vulkan/Rust rendering.
-- ZUNO Android package, launcher identity, adaptive icon and dark aqua theme.
+- ZUNO Android package, launcher identity, adaptive icon and dark aqua theme.\n- Pixel-art icon rasterization, Pixelify Sans display labels, a block-stepped Z mark and a voxel-style home preview.
 - Phone-first touch controls, worlds, profiles, resource packs, shaders and supported Sunrise mods.
 - Starling updater, notices, Discord link, default mod-build endpoint and Android telemetry uploads are isolated/disabled.
 - Existing Starling worlds are preserved when the shared folder migration cannot be completed.
@@ -33,7 +33,7 @@ Starling includes PolyForm Shield 1.0.0 with Starling Additional Terms 1.0, alon
 - [x] Android telemetry uploads disabled.
 - [x] ARM64 test APK compiled and package/signature verified in CI.
 - [ ] Configure ZUNO Microsoft OAuth and verify Minecraft service authorization.
-- [ ] Finish and review all launcher screens on a physical phone.
+- [x] Add the first native pixel-art/voxel visual pass to the launcher source-preparation patch.\n- [ ] Finish and review all launcher screens on a physical phone.
 - [ ] Validate install, gameplay, world saves, touch controls and performance.
 - [ ] Configure persistent production signing and publish complete corresponding source.
 
