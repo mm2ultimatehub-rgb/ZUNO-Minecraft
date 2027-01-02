@@ -9,7 +9,8 @@ ZUNO Minecraft is an Android-first Minecraft: Java Edition client project based 
 
 ## ZUNO direction
 - Native Android gameplay and Vulkan/Rust rendering.
-- ZUNO Android package, launcher identity, adaptive icon and dark aqua theme.\n- Pixel-art icon rasterization, Pixelify Sans on the fixed Latin brand tag, with multilingual Geist text retained elsewhere, a block-stepped Z mark and a voxel-style home preview.
+- ZUNO Android package, launcher identity, adaptive icon and dark aqua theme.
+- Pixel-art icon rasterization, Pixelify Sans on the fixed Latin brand tag, with multilingual Geist text retained elsewhere, a block-stepped Z mark and a voxel-style home preview.
 - Phone-first touch controls, worlds, profiles, resource packs, shaders and supported Sunrise mods.
 - Starling updater, notices, Discord link, default mod-build endpoint and Android telemetry uploads are isolated/disabled.
 - Existing Starling worlds are preserved when the shared folder migration cannot be completed.
@@ -21,7 +22,7 @@ GitHub Actions builds the ARM64 test APK and verifies package metadata and APK s
 
 To configure Microsoft sign-in, add the public ZUNO OAuth application ID as the GitHub Actions repository variable ZUNO_MSA_CLIENT_ID. It is a public identifier, not a secret. Do not embed a private client secret in the APK. Minecraft service approval remains a separate requirement. Without this variable, sign-in is unavailable.
 
-The zuno/native-ui-rebrand branch has a successful ARM64 test build but is not yet merged into main or validated on a physical phone.
+The zuno/native-ui-rebrand branch contains a successful ARM64 test build and the first native pixel-art/voxel UI pass. Physical-phone gameplay and save validation are still pending.
 
 ## Licensing
 Starling includes PolyForm Shield 1.0.0 with Starling Additional Terms 1.0, alongside other component licenses. Preserve all notices and attribution. The additional terms require complete corresponding source to be public from release day and prohibit ads, paid features/access gates and user-data sale. ZUNO is unofficial and is not affiliated with Mojang or Microsoft.
@@ -32,8 +33,9 @@ Starling includes PolyForm Shield 1.0.0 with Starling Additional Terms 1.0, alon
 - [x] Upstream updater, notices, community link and default mod-build endpoint isolated.
 - [x] Android telemetry uploads disabled.
 - [x] ARM64 test APK compiled and package/signature verified in CI.
+- [x] First native pixel-art icons, block-stepped Z mark and voxel home preview added to the source patch.
 - [ ] Configure ZUNO Microsoft OAuth and verify Minecraft service authorization.
-- [x] Add the first native pixel-art/voxel visual pass to the launcher source-preparation patch.\n- [ ] Finish and review all launcher screens on a physical phone.
+- [ ] Finish and review all launcher screens on a physical phone.
 - [ ] Validate install, gameplay, world saves, touch controls and performance.
 - [ ] Configure persistent production signing and publish complete corresponding source.
 
