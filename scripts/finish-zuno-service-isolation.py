@@ -410,11 +410,22 @@ replace_once(
 pixel_theme = "crates/sunrise-client/src/android_control_theme.rs"
 replace_once(
     pixel_theme,
-    '                f(sunrise_theme::fonts::GEIST_MEDIUM),\\n'
-    '                f(sunrise_theme::fonts::GEIST_SEMIBOLD),',
-    '                f(sunrise_theme::fonts::PIXELIFY_MEDIUM),\\n'
-    '                f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD),',
-    "pixel display font loading",
+    "    Mono,\\n}",
+    "    Mono,\\n    /// Pixelify is reserved for fixed Latin brand accents; core UI stays multilingual.\\n    Pixel,\\n}",
+    "pixel display face",
+)
+replace_once(
+    pixel_theme,
+    "    faces: [FontRef<'static>; 4],",
+    "    faces: [FontRef<'static>; 5],",
+    "pixel display font slot",
+)
+replace_once(
+    pixel_theme,
+    '                f(sunrise_theme::fonts::GEIST_MONO),\\n',
+    '                f(sunrise_theme::fonts::GEIST_MONO),\\n'
+    '                f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD),\\n',
+    "pixel brand font loading",
 )
 
 replace_once(

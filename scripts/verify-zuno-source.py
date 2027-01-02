@@ -197,10 +197,10 @@ require("crates/sunrise-client/src/android_control_theme.rs",
         "crisp pixel-art icon rasterizer")
 require("crates/sunrise-client/src/android_control_theme.rs",
         'f(sunrise_theme::fonts::PIXELIFY_MEDIUM)',
-        "Pixelify navigation/button font")
+        "Pixelify font file export")
 require("crates/sunrise-client/src/android_control_theme.rs",
         'f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD)',
-        "Pixelify heading font")
+        "Pixelify font file export")
 require("crates/sunrise-client/src/android_control_theme.rs",
         "Draw ZUNO's block-stepped pixel Z",
         "pixel ZUNO logo")
@@ -212,6 +212,16 @@ require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
         "pixel world preview used by home screen")
 if "radius = radius.min(8.0);" not in (ROOT / "crates/sunrise-client/src/ha_launcher/launcher_pages.rs").read_text(encoding="utf-8"):
     errors.append("Launcher button corners were not made blockier.")
+
+require("crates/sunrise-client/src/android_control_theme.rs",
+        "    Pixel,",
+        "isolated Pixelify font face")
+require("crates/sunrise-client/src/android_control_theme.rs",
+        "faces: [FontRef<'static>; 5]",
+        "multilingual base fonts preserved alongside pixel brand font")
+require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
+        'ui.text(Face::Pixel, 10.5',
+        "Pixelify limited to fixed Latin brand tag")
 
 if errors:
     print("ZUNO source verification FAILED:")
