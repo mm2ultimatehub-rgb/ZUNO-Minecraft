@@ -196,11 +196,8 @@ require("crates/sunrise-client/src/android_control_theme.rs",
         "Quantize silhouettes to a 24x24 logical grid",
         "crisp pixel-art icon rasterizer")
 require("crates/sunrise-client/src/android_control_theme.rs",
-        'f(sunrise_theme::fonts::PIXELIFY_MEDIUM)',
-        "Pixelify font file export")
-require("crates/sunrise-client/src/android_control_theme.rs",
         'f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD)',
-        "Pixelify font file export")
+        "Pixelify display face uses bundled font")
 require("crates/sunrise-client/src/android_control_theme.rs",
         "Draw ZUNO's block-stepped pixel Z",
         "pixel ZUNO logo")
@@ -210,6 +207,9 @@ require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
 require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
         "draw_pixel_world_preview(",
         "pixel world preview used by home screen")
+require("crates/sunrise-client/src/ha_launcher/launcher_pages.rs",
+        "min((w - 32.0) / 12.0)",
+        "pixel block preview stays inside narrow phone cards")
 if "radius = radius.min(8.0);" not in (ROOT / "crates/sunrise-client/src/ha_launcher/launcher_pages.rs").read_text(encoding="utf-8"):
     errors.append("Launcher button corners were not made blockier.")
 

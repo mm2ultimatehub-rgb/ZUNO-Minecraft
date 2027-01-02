@@ -548,7 +548,7 @@ fn draw_pixel_world_preview(ui: &mut Ui, x: f32, y: f32, w: f32, h: f32) {
     ui.border(x, y, w, h, 8.0, my3_card_border());
     ui.text(Face::Pixel, 10.5, x + 12.0, y + 7.0, my3_accent(), "ZUNO VOXEL WORLD");
 
-    let cell = ((h - 32.0) / 4.0).clamp(6.0, 10.0).floor();
+    let cell = (((h - 32.0) / 4.0).min((w - 32.0) / 12.0)).clamp(6.0, 10.0).floor();
     let tile = cell * 4.0;
     let gap = 8.0;
     let total = tile * 3.0 + gap * 2.0;
