@@ -400,18 +400,18 @@ for language_file in sorted((ROOT / "crates/starling-platform/assets/lang").glob
 # ZUNO's restrained voxel identity: pixel display type, crisp icons and a block preview.
 replace_once(
     "crates/sunrise-theme/src/lib.rs",
-    '    pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");\\n}',
-    '    pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");\\n'
-    '    pub const PIXELIFY_MEDIUM: &[u8] = include_bytes!("../fonts/PixelifySans-Medium.ttf");\\n'
-    '    pub const PIXELIFY_SEMIBOLD: &[u8] = include_bytes!("../fonts/PixelifySans-SemiBold.ttf");\\n}',
+    '    pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");\n}',
+    '    pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");\n'
+    '    pub const PIXELIFY_MEDIUM: &[u8] = include_bytes!("../fonts/PixelifySans-Medium.ttf");\n'
+    '    pub const PIXELIFY_SEMIBOLD: &[u8] = include_bytes!("../fonts/PixelifySans-SemiBold.ttf");\n}',
     "Pixelify display font exports",
 )
 
 pixel_theme = "crates/sunrise-client/src/android_control_theme.rs"
 replace_once(
     pixel_theme,
-    "    Mono,\\n}",
-    "    Mono,\\n    /// Pixelify is reserved for fixed Latin brand accents; core UI stays multilingual.\\n    Pixel,\\n}",
+    "    Mono,\n}",
+    "    Mono,\n    /// Pixelify is reserved for fixed Latin brand accents; core UI stays multilingual.\n    Pixel,\n}",
     "pixel display face",
 )
 replace_once(
@@ -422,9 +422,9 @@ replace_once(
 )
 replace_once(
     pixel_theme,
-    '                f(sunrise_theme::fonts::GEIST_MONO),\\n',
-    '                f(sunrise_theme::fonts::GEIST_MONO),\\n'
-    '                f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD),\\n',
+    '                f(sunrise_theme::fonts::GEIST_MONO),\n',
+    '                f(sunrise_theme::fonts::GEIST_MONO),\n'
+    '                f(sunrise_theme::fonts::PIXELIFY_SEMIBOLD),\n',
     "pixel brand font loading",
 )
 
